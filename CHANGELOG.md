@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-06
+
 ### Changed
 
 - **BREAKING:** the module id is `o3_paypal` instead of `osc_paypal`, and the module is
