@@ -25,8 +25,10 @@ namespace OxidSolutionCatalysts\PayPal\Core\Upgrade;
 use OxidEsales\EshopCommunity\Internal\Framework\Database\QueryBuilderFactoryInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Dao\ModuleConfigurationDaoInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Dao\ShopConfigurationDaoInterface;
+use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Dao\ShopEnvironmentConfigurationDaoInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\DataObject\ModuleConfiguration\ClassExtension;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\DataObject\ShopConfiguration;
+use OxidEsales\EshopCommunity\Internal\Framework\Module\Setting\Setting;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Setting\SettingDaoInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Setup\Bridge\ModuleActivationBridgeInterface;
 use OxidSolutionCatalysts\PayPal\Module;
@@ -66,21 +68,23 @@ final class ModuleIdUpgrade
 
     private ShopConfigurationDaoInterface $shopConfigurationDao;
     private ModuleConfigurationDaoInterface $moduleConfigurationDao;
+    private ShopEnvironmentConfigurationDaoInterface $shopEnvironmentConfigurationDao;
     private ModuleActivationBridgeInterface $moduleActivationBridge;
     private SettingDaoInterface $settingDao;
     private QueryBuilderFactoryInterface $queryBuilderFactory;
     private Filesystem $filesystem;
     private string $modulesPath;
     private string $compileDir;
-    /** @var callable(string): void */
+    /** @var callable(string, string): void */
     private $log;
 
     /**
-     * @param callable(string): void $log
+     * @param callable(string, string): void $log gets the message and its PSR-3 log level
      */
     public function __construct(
         ShopConfigurationDaoInterface $shopConfigurationDao,
         ModuleConfigurationDaoInterface $moduleConfigurationDao,
+        ShopEnvironmentConfigurationDaoInterface $shopEnvironmentConfigurationDao,
         ModuleActivationBridgeInterface $moduleActivationBridge,
         SettingDaoInterface $settingDao,
         QueryBuilderFactoryInterface $queryBuilderFactory,
@@ -91,6 +95,7 @@ final class ModuleIdUpgrade
     ) {
         $this->shopConfigurationDao = $shopConfigurationDao;
         $this->moduleConfigurationDao = $moduleConfigurationDao;
+        $this->shopEnvironmentConfigurationDao = $shopEnvironmentConfigurationDao;
         $this->moduleActivationBridge = $moduleActivationBridge;
         $this->settingDao = $settingDao;
         $this->queryBuilderFactory = $queryBuilderFactory;
@@ -129,9 +134,9 @@ final class ModuleIdUpgrade
         }
         if (!$shopConfiguration->hasModuleConfiguration(Module::MODULE_ID)) {
             throw new RuntimeException(sprintf(
-                'Shop %d has no "%s" module configuration, so "%s" cannot be moved. Install it with '
-                . '"vendor/bin/oe-console oe:module:install-configuration source/modules/o3-shop/paypal" '
-                . 'and run "vendor/bin/oe-eshop-db_migrate migrations:migrate" again.',
+                "Shop-ID '%d' has no configuration of module '%s', so module '%s' cannot be moved. Install it "
+                . "with 'vendor/bin/oe-console oe:module:install-configuration source/modules/o3-shop/paypal' "
+                . "and run 'vendor/bin/oe-eshop-db_migrate migrations:migrate' again.",
                 $shopId,
                 Module::MODULE_ID,
                 self::LEGACY_MODULE_ID
@@ -243,6 +248,43 @@ final class ModuleIdUpgrade
             self::LEGACY_MODULE_ID,
             Module::MODULE_ID
         ));
+        $this->warnAboutEnvironmentOverrides($shopId, $copied);
+    }
+
+    /**
+     * get() applies the overrides from var/configuration/environment/<id>.yaml, so overridden
+     * values (often credentials) were copied and saved to var/configuration/shops/<id>.yaml
+     * under o3_paypal. The override keys stay under osc_paypal, which the shop ignores once its
+     * configuration is gone. Leaving them out of the copy is no option: o3_paypal's activation
+     * would then write the defaults to oxconfig and PayPal would stop working.
+     */
+    /**
+     * @param Setting[] $copied
+     */
+    private function warnAboutEnvironmentOverrides(int $shopId, array $copied): void
+    {
+        $environment = $this->shopEnvironmentConfigurationDao->get($shopId);
+        $names = array_values(array_intersect(
+            array_keys($environment['modules'][self::LEGACY_MODULE_ID]['moduleSettings'] ?? []),
+            array_map(static fn (Setting $setting): string => $setting->getName(), $copied)
+        ));
+        if ($names === []) {
+            return;
+        }
+
+        $this->log(sprintf(
+            "Shop-ID '%d': settings '%s' of module '%s' come from 'var/configuration/environment/%d.yaml' "
+            . "and were saved to 'var/configuration/shops/%d.yaml' under module '%s'. Rename '%s' to '%s' "
+            . "in the environment file and remove the values from the shop file if they must not be stored there.",
+            $shopId,
+            implode(', ', $names),
+            self::LEGACY_MODULE_ID,
+            $shopId,
+            $shopId,
+            Module::MODULE_ID,
+            self::LEGACY_MODULE_ID,
+            Module::MODULE_ID
+        ), 'warning');
     }
 
     private function deleteLegacyRows(int $shopId): void
@@ -274,9 +316,12 @@ final class ModuleIdUpgrade
                     "Kept '%s': '%s' is a symlink. Remove it by hand.",
                     $legacyDirectory,
                     $vendorDirectory
-                ));
+                ), 'warning');
             } elseif ($this->filesystem->exists($legacyDirectory . DIRECTORY_SEPARATOR . '.git')) {
-                $this->log(sprintf("Kept '%s': it is a git checkout. Remove it by hand.", $legacyDirectory));
+                $this->log(
+                    sprintf("Kept '%s': it is a git checkout. Remove it by hand.", $legacyDirectory),
+                    'warning'
+                );
             } elseif ($this->filesystem->exists($legacyDirectory)) {
                 $this->remove($legacyDirectory, 'old module directory');
             }
@@ -310,7 +355,7 @@ final class ModuleIdUpgrade
                 $what,
                 $path,
                 $exception->getMessage()
-            ));
+            ), 'warning');
         }
     }
 
@@ -321,8 +366,8 @@ final class ModuleIdUpgrade
         return $entries !== false && array_diff($entries, ['.', '..']) === [];
     }
 
-    private function log(string $message): void
+    private function log(string $message, string $level = 'info'): void
     {
-        ($this->log)($message);
+        ($this->log)($message, $level);
     }
 }

@@ -26,6 +26,7 @@ use Doctrine\DBAL\Query\QueryBuilder;
 use OxidEsales\EshopCommunity\Internal\Framework\Database\QueryBuilderFactoryInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Dao\ModuleConfigurationDaoInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Dao\ShopConfigurationDaoInterface;
+use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Dao\ShopEnvironmentConfigurationDaoInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\DataObject\ModuleConfiguration;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\DataObject\ModuleConfiguration\ClassExtension;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\DataObject\ShopConfiguration;
@@ -63,6 +64,8 @@ final class ModuleIdUpgradeTest extends TestCase
     private int $failShopConfigurationSaves = 0;
     private int $failDeletes = 0;
     private bool $wasRunningDuringActivation = false;
+    /** @var array<int, array<string, mixed>> */
+    private array $environment = [];
     private string $workDir;
 
     protected function setUp(): void
@@ -97,6 +100,35 @@ final class ModuleIdUpgradeTest extends TestCase
             [['oxconfig', 'module:osc_paypal', 1], ['oxtplblocks', 'osc_paypal', 1]],
             $this->executedDeletes
         );
+    }
+
+    public function testSettingsFromTheEnvironmentFileAreCopiedWithAWarning(): void
+    {
+        $this->givenShop(1, true, ['oscPayPalSandboxClientId' => 'client-env']);
+        $this->environment[1] = ['modules' => ['osc_paypal' => ['moduleSettings' => [
+            'oscPayPalSandboxClientId' => ['value' => 'client-env'],
+            'notAPayPalSetting' => ['value' => 'ignored'],
+        ]]]];
+
+        $this->upgrade()->run();
+
+        $this->assertSame('client-env', $this->settingValue(1, 'oscPayPalSandboxClientId'));
+        $this->assertStringContainsString(
+            "[warning] Shop-ID '1': settings 'oscPayPalSandboxClientId' of module 'osc_paypal' come from "
+            . "'var/configuration/environment/1.yaml'",
+            implode("\n", $this->messages)
+        );
+        $this->assertStringNotContainsString('notAPayPalSetting', implode("\n", $this->messages));
+    }
+
+    public function testNoEnvironmentWarningWithoutOverrides(): void
+    {
+        $this->givenShop(1, true, ['oscPayPalSandboxClientId' => 'client-1']);
+        $this->environment[1] = ['modules' => ['o3_paypal' => ['moduleSettings' => ['x' => ['value' => 1]]]]];
+
+        $this->upgrade()->run();
+
+        $this->assertStringNotContainsString('[warning]', implode("\n", $this->messages));
     }
 
     public function testInactiveLegacyModuleIsMovedWithItsSettingsAndStaysInactive(): void
@@ -218,7 +250,7 @@ final class ModuleIdUpgradeTest extends TestCase
             $this->upgrade()->run();
             $this->fail('expected the move to stop');
         } catch (RuntimeException $exception) {
-            $this->assertStringContainsString('has no "o3_paypal" module configuration', $exception->getMessage());
+            $this->assertStringContainsString("has no configuration of module 'o3_paypal'", $exception->getMessage());
         }
 
         $this->assertSame([], $this->activationLog);
@@ -275,6 +307,7 @@ final class ModuleIdUpgradeTest extends TestCase
         $this->upgrade()->run();
 
         $this->assertFileExists($this->workDir . '/modules/osc/paypal/metadata.php');
+        $this->assertStringContainsString('[warning] Kept', implode("\n", $this->messages));
         $this->assertStringContainsString('it is a git checkout', implode("\n", $this->messages));
     }
 
@@ -304,6 +337,7 @@ final class ModuleIdUpgradeTest extends TestCase
         $this->assertFalse($this->shops[1]->hasModuleConfiguration('osc_paypal'));
         $this->assertTrue($this->isActive(1, 'o3_paypal'));
         $this->assertStringContainsString("remove it by hand: 'Permission denied'.", implode("\n", $this->messages));
+        $this->assertStringContainsString('[warning] Could not remove', implode("\n", $this->messages));
     }
 
     public function testActivatedNewModuleIsStoredAsConfigured(): void
@@ -386,6 +420,7 @@ final class ModuleIdUpgradeTest extends TestCase
 
         $this->assertFileExists($this->workDir . '/elsewhere/paypal/metadata.php');
         $this->assertStringContainsString('is a symlink', implode("\n", $this->messages));
+        $this->assertStringContainsString('[warning] Kept', implode("\n", $this->messages));
     }
 
     public function testActivationRunsWhileTheMoveReportsRunning(): void
@@ -475,6 +510,11 @@ final class ModuleIdUpgradeTest extends TestCase
             }
         );
 
+        $environmentDao = $this->createMock(ShopEnvironmentConfigurationDaoInterface::class);
+        $environmentDao->method('get')->willReturnCallback(
+            fn (int $shopId): array => $this->environment[$shopId] ?? []
+        );
+
         $activationBridge = $this->createMock(ModuleActivationBridgeInterface::class);
         $activationBridge->method('isActive')->willReturnCallback(
             fn (string $moduleId, int $shopId): bool => $this->isActive($shopId, $moduleId)
@@ -502,14 +542,15 @@ final class ModuleIdUpgradeTest extends TestCase
         return new ModuleIdUpgrade(
             $shopConfigurationDao,
             $moduleConfigurationDao,
+            $environmentDao,
             $activationBridge,
             $settingDao,
             $this->queryBuilderFactory(),
             $filesystem ?? new Filesystem(),
             $this->workDir . '/modules',
             $this->workDir . '/tmp',
-            function (string $message): void {
-                $this->messages[] = $message;
+            function (string $message, string $level): void {
+                $this->messages[] = '[' . $level . '] ' . $message;
             }
         );
     }

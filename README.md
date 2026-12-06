@@ -80,12 +80,14 @@ command leaves `osc_paypal` active and `o3_paypal` inactive, as before the updat
 If a run stops half way, the migration is not marked as done, and `o3_paypal` is activated
 before `osc_paypal` is deactivated, so one of them stays active. Running the command above
 again finishes the move, keeping the activation state, and also removes an old directory that
-is still there.
+is still there. Every run copies the `osc_paypal` values again: settings changed under
+`o3_paypal` between a stopped run and the rerun are overwritten.
 
 The settings are read with the overrides from `var/configuration/environment/` applied, and
 written to `var/configuration/shops/<id>.yaml` under `o3_paypal`, as any configuration save in
-the shop does. Rename override keys from `osc_paypal` to `o3_paypal` by hand, and check that
-no environment-only credentials ended up in a versioned file.
+the shop does. The move logs a warning naming each overridden setting. Rename override keys
+from `osc_paypal` to `o3_paypal` by hand, and check that no environment-only credentials ended
+up in a versioned file.
 
 If you deploy `var/configuration` from another machine, run the move on every target before
 its yaml is replaced: the migration finds `osc_paypal` in the yaml only, so a target whose

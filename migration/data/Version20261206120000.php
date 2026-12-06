@@ -31,10 +31,12 @@ use OxidEsales\EshopCommunity\Internal\Framework\Database\QueryBuilderFactoryInt
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Dao\ModuleConfigurationDaoInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Dao\ProjectConfigurationDaoInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Dao\ShopConfigurationDaoInterface;
+use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Dao\ShopEnvironmentConfigurationDaoInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Setting\SettingDaoInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Setup\Bridge\ModuleActivationBridgeInterface;
 use OxidEsales\EshopCommunity\Internal\Transition\Utility\BasicContextInterface;
 use OxidSolutionCatalysts\PayPal\Core\Upgrade\ModuleIdUpgrade;
+use OxidSolutionCatalysts\PayPal\Module;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
@@ -67,18 +69,20 @@ final class Version20261206120000 extends AbstractMigration
         require_once $context->getSourcePath() . '/bootstrap.php';
 
         $container = ContainerFactory::getInstance()->getContainer();
+        $method = __METHOD__;
         $upgrade = new ModuleIdUpgrade(
             $container->get(ShopConfigurationDaoInterface::class),
             $container->get(ModuleConfigurationDaoInterface::class),
+            $container->get(ShopEnvironmentConfigurationDaoInterface::class),
             $container->get(ModuleActivationBridgeInterface::class),
             $container->get(SettingDaoInterface::class),
             $container->get(QueryBuilderFactoryInterface::class),
             new Filesystem(),
             $context->getModulesPath(),
             (string) Registry::getConfig()->getConfigParam('sCompileDir'),
-            function (string $message): void {
+            function (string $message, string $level) use ($method): void {
                 $this->write($message);
-                Registry::getLogger()->info(__METHOD__ . ' - ' . $message);
+                Registry::getLogger()->log($level, $method . ' - ' . $message);
             }
         );
         $upgrade->run();
@@ -86,6 +90,9 @@ final class Version20261206120000 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
+        $this->throwIrreversibleMigrationException(
+            "The move to module '" . Module::MODULE_ID . "' cannot be undone."
+        );
     }
 
     private function hasLegacyModule(ProjectConfigurationDaoInterface $projectConfigurationDao): bool

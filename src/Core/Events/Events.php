@@ -42,6 +42,13 @@ class Events
      */
     public static function onActivate(): void
     {
+        // Until the move to o3_paypal has run, the old entry osc_paypal runs this code, and its
+        // settings are not readable under o3_paypal yet: registering webhooks would fail with
+        // empty credentials. The move itself activates o3_paypal and runs the steps below.
+        if (!ModuleIdUpgrade::isRunning() && !self::isActiveAsCurrentModuleId()) {
+            return;
+        }
+
         // execute module migrations
         self::executeModuleMigrations();
 
@@ -81,13 +88,6 @@ class Events
         if (ModuleIdUpgrade::isRunning()) {
             return;
         }
-        // Until the move has run, the old entry osc_paypal runs this code. Reactivating it (for
-        // example by oe:module:apply-configuration) must not start the move: the command would
-        // go on to deactivate o3_paypal from its stale configuration afterwards.
-        if (!self::isActiveAsCurrentModuleId()) {
-            return;
-        }
-
         $migrations = (new MigrationsBuilder())->build();
 
         $output = new BufferedOutput();
@@ -99,6 +99,14 @@ class Events
         }
     }
 
+    /**
+     * Whether o3_paypal is active in the current shop. False while the old entry osc_paypal is
+     * activated before the move (for example by oe:module:apply-configuration): starting the move
+     * from there would let the command deactivate o3_paypal from its stale configuration afterwards.
+     * Fails open: without the container, the activation runs as before.
+     * onActivate gets no shop id, so this checks the shop of the current request. O3-Shop CE has
+     * one shop (ShopIdCalculator always returns 1), so that is the shop being activated.
+     */
     private static function isActiveAsCurrentModuleId(): bool
     {
         try {
