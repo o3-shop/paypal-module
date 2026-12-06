@@ -60,7 +60,7 @@ $sMetadataVersion = '2.1';
  * Module information
  */
 $aModule = [
-    'id' => 'osc_paypal',
+    'id' => 'o3_paypal',
     'title' => [
         'de' => 'PayPal Checkout für O3-Shop (Beta)',
         'en' => 'PayPal Checkout for O3-Shop (Beta)'
@@ -107,73 +107,73 @@ $aModule = [
     ],
     'templates' => [
         // Admin: Config
-        'oscpaypalconfig.tpl' => 'osc/paypal/views/admin/tpl/oscpaypalconfig.tpl',
+        'oscpaypalconfig.tpl' => 'o3-shop/paypal/views/admin/tpl/oscpaypalconfig.tpl',
 
         // Admin: Order
-        'oscpaypalorder.tpl' => 'osc/paypal/views/admin/tpl/oscpaypalorder.tpl',
-        'oscpaypalorder_ppplus.tpl' => 'osc/paypal/views/admin/tpl/oscpaypalorder_ppplus.tpl',
-        'oscpaypalorder_pp.tpl' => 'osc/paypal/views/admin/tpl/oscpaypalorder_pp.tpl',
+        'oscpaypalorder.tpl' => 'o3-shop/paypal/views/admin/tpl/oscpaypalorder.tpl',
+        'oscpaypalorder_ppplus.tpl' => 'o3-shop/paypal/views/admin/tpl/oscpaypalorder_ppplus.tpl',
+        'oscpaypalorder_pp.tpl' => 'o3-shop/paypal/views/admin/tpl/oscpaypalorder_pp.tpl',
 
-        'modules/osc/paypal/paymentbuttons.tpl' => 'osc/paypal/views/tpl/shared/paymentbuttons.tpl',
-        'modules/osc/paypal/paypalexpresshint.tpl' => 'osc/paypal/views/tpl/shared/paypalexpresshint.tpl',
-        'modules/osc/paypal/pui_flow.tpl' => 'osc/paypal/views/tpl/flow/page/checkout/pui.tpl',
-        'modules/osc/paypal/pui_wave.tpl' => 'osc/paypal/views/tpl/wave/page/checkout/pui.tpl',
-        'modules/osc/paypal/pui_o3.tpl'   => 'osc/paypal/views/tpl/o3/page/checkout/pui.tpl',
-        'modules/osc/paypal/pui_fraudnet.tpl' => 'osc/paypal/views/tpl/shared/page/checkout/pui_fraudnet.tpl',
-        'modules/osc/paypal/apple_pay.tpl' => 'osc/paypal/views/tpl/shared/page/checkout/apple_pay.tpl',
-        'modules/osc/paypal/shipping_and_payment_flow.tpl' => 'osc/paypal/views/tpl/flow/page/checkout/shipping_and_payment.tpl',
-        'modules/osc/paypal/shipping_and_payment_wave.tpl' => 'osc/paypal/views/tpl/wave/page/checkout/shipping_and_payment.tpl',
-        'modules/osc/paypal/shipping_and_payment_o3.tpl'  => 'osc/paypal/views/tpl/o3/page/checkout/shipping_and_payment.tpl',
-        'modules/osc/paypal/shipping_and_payment_paypal_flow.tpl' => 'osc/paypal/views/tpl/flow/page/checkout/shipping_and_payment_paypal.tpl',
-        'modules/osc/paypal/shipping_and_payment_paypal_wave.tpl' => 'osc/paypal/views/tpl/wave/page/checkout/shipping_and_payment_paypal.tpl',
-        'modules/osc/paypal/shipping_and_payment_paypal_o3.tpl'  => 'osc/paypal/views/tpl/o3/page/checkout/shipping_and_payment_paypal.tpl',
-        'modules/osc/paypal/checkout_order_btn_submit_bottom_flow.tpl' => 'osc/paypal/views/tpl/flow/page/checkout/checkout_order_btn_submit_bottom.tpl',
-        'modules/osc/paypal/checkout_order_btn_submit_bottom_wave.tpl' => 'osc/paypal/views/tpl/wave/page/checkout/checkout_order_btn_submit_bottom.tpl',
-        'modules/osc/paypal/checkout_order_btn_submit_bottom_o3.tpl'  => 'osc/paypal/views/tpl/o3/page/checkout/checkout_order_btn_submit_bottom.tpl',
+        'modules/osc/paypal/paymentbuttons.tpl' => 'o3-shop/paypal/views/tpl/shared/paymentbuttons.tpl',
+        'modules/osc/paypal/paypalexpresshint.tpl' => 'o3-shop/paypal/views/tpl/shared/paypalexpresshint.tpl',
+        'modules/osc/paypal/pui_flow.tpl' => 'o3-shop/paypal/views/tpl/flow/page/checkout/pui.tpl',
+        'modules/osc/paypal/pui_wave.tpl' => 'o3-shop/paypal/views/tpl/wave/page/checkout/pui.tpl',
+        'modules/osc/paypal/pui_o3.tpl'   => 'o3-shop/paypal/views/tpl/o3/page/checkout/pui.tpl',
+        'modules/osc/paypal/pui_fraudnet.tpl' => 'o3-shop/paypal/views/tpl/shared/page/checkout/pui_fraudnet.tpl',
+        'modules/osc/paypal/apple_pay.tpl' => 'o3-shop/paypal/views/tpl/shared/page/checkout/apple_pay.tpl',
+        'modules/osc/paypal/shipping_and_payment_flow.tpl' => 'o3-shop/paypal/views/tpl/flow/page/checkout/shipping_and_payment.tpl',
+        'modules/osc/paypal/shipping_and_payment_wave.tpl' => 'o3-shop/paypal/views/tpl/wave/page/checkout/shipping_and_payment.tpl',
+        'modules/osc/paypal/shipping_and_payment_o3.tpl'  => 'o3-shop/paypal/views/tpl/o3/page/checkout/shipping_and_payment.tpl',
+        'modules/osc/paypal/shipping_and_payment_paypal_flow.tpl' => 'o3-shop/paypal/views/tpl/flow/page/checkout/shipping_and_payment_paypal.tpl',
+        'modules/osc/paypal/shipping_and_payment_paypal_wave.tpl' => 'o3-shop/paypal/views/tpl/wave/page/checkout/shipping_and_payment_paypal.tpl',
+        'modules/osc/paypal/shipping_and_payment_paypal_o3.tpl'  => 'o3-shop/paypal/views/tpl/o3/page/checkout/shipping_and_payment_paypal.tpl',
+        'modules/osc/paypal/checkout_order_btn_submit_bottom_flow.tpl' => 'o3-shop/paypal/views/tpl/flow/page/checkout/checkout_order_btn_submit_bottom.tpl',
+        'modules/osc/paypal/checkout_order_btn_submit_bottom_wave.tpl' => 'o3-shop/paypal/views/tpl/wave/page/checkout/checkout_order_btn_submit_bottom.tpl',
+        'modules/osc/paypal/checkout_order_btn_submit_bottom_o3.tpl'  => 'o3-shop/paypal/views/tpl/o3/page/checkout/checkout_order_btn_submit_bottom.tpl',
 
         // PAYPAL-486 Register templates for overloading here;
         // use theme name in key when theme-specific. Shared templates don't receive a theme-specific key.
-        'modules/osc/paypal/acdc.tpl' => 'osc/paypal/views/tpl/shared/page/checkout/acdc.tpl',
-        'modules/osc/paypal/sepa_cc_alternative.tpl' => 'osc/paypal/views/tpl/shared/page/checkout/sepa_cc_alternative.tpl',
-        'modules/osc/paypal/base_js.tpl' => 'osc/paypal/views/tpl/shared/layout/base_js.tpl',
-        'modules/osc/paypal/base_paypal_button_config.tpl' => 'osc/paypal/views/tpl/shared/layout/base_paypal_button_config.tpl',
-        'modules/osc/paypal/base_paypal_payment_controller_config.tpl' => 'osc/paypal/views/tpl/shared/layout/base_paypal_payment_controller_config.tpl',
+        'modules/osc/paypal/acdc.tpl' => 'o3-shop/paypal/views/tpl/shared/page/checkout/acdc.tpl',
+        'modules/osc/paypal/sepa_cc_alternative.tpl' => 'o3-shop/paypal/views/tpl/shared/page/checkout/sepa_cc_alternative.tpl',
+        'modules/osc/paypal/base_js.tpl' => 'o3-shop/paypal/views/tpl/shared/layout/base_js.tpl',
+        'modules/osc/paypal/base_paypal_button_config.tpl' => 'o3-shop/paypal/views/tpl/shared/layout/base_paypal_button_config.tpl',
+        'modules/osc/paypal/base_paypal_payment_controller_config.tpl' => 'o3-shop/paypal/views/tpl/shared/layout/base_paypal_payment_controller_config.tpl',
         'modules/osc/paypal/basket_btn_next_bottom.tpl' =>
-            'osc/paypal/views/tpl/shared/page/checkout/basket_btn_next_bottom.tpl',
-        'modules/osc/paypal/select_payment.tpl' => 'osc/paypal/views/tpl/shared/page/checkout/select_payment.tpl',
+            'o3-shop/paypal/views/tpl/shared/page/checkout/basket_btn_next_bottom.tpl',
+        'modules/osc/paypal/select_payment.tpl' => 'o3-shop/paypal/views/tpl/shared/page/checkout/select_payment.tpl',
         'modules/osc/paypal/details_productmain_tobasket.tpl' =>
-            'osc/paypal/views/tpl/shared/page/details/inc/details_productmain_tobasket.tpl',
+            'o3-shop/paypal/views/tpl/shared/page/details/inc/details_productmain_tobasket.tpl',
         'modules/osc/paypal/dd_layout_page_header_icon_menu_minibasket_functions.tpl' =>
-            'osc/paypal/views/tpl/shared/widget/minibasket/dd_layout_page_header_icon_menu_minibasket_functions.tpl',
+            'o3-shop/paypal/views/tpl/shared/widget/minibasket/dd_layout_page_header_icon_menu_minibasket_functions.tpl',
         'modules/osc/paypal/dd_layout_page_header_icon_menu_minibasket_functions_o3.tpl' =>
-            'osc/paypal/views/tpl/o3/widget/minibasket/dd_layout_page_header_icon_menu_minibasket_functions.tpl',
+            'o3-shop/paypal/views/tpl/o3/widget/minibasket/dd_layout_page_header_icon_menu_minibasket_functions.tpl',
         // PAYPAL-486 Theme-specific
-        'modules/osc/paypal/change_payment_flow.tpl' => 'osc/paypal/views/tpl/flow/page/checkout/change_payment.tpl',
-        'modules/osc/paypal/change_payment_wave.tpl' => 'osc/paypal/views/tpl/wave/page/checkout/change_payment.tpl',
-        'modules/osc/paypal/change_payment_o3.tpl'   => 'osc/paypal/views/tpl/o3/page/checkout/change_payment.tpl',
+        'modules/osc/paypal/change_payment_flow.tpl' => 'o3-shop/paypal/views/tpl/flow/page/checkout/change_payment.tpl',
+        'modules/osc/paypal/change_payment_wave.tpl' => 'o3-shop/paypal/views/tpl/wave/page/checkout/change_payment.tpl',
+        'modules/osc/paypal/change_payment_o3.tpl'   => 'o3-shop/paypal/views/tpl/o3/page/checkout/change_payment.tpl',
 
         // PSPAYPAL-491 Installment banners
-        'modules/osc/paypal/installment_banners.tpl' => 'osc/paypal/views/tpl/shared/installment_banners.tpl',
-        'modules/osc/paypal/installment_banners_render.tpl' => 'osc/paypal/views/tpl/o3/shared/installment_banners_render.tpl',
+        'modules/osc/paypal/installment_banners.tpl' => 'o3-shop/paypal/views/tpl/shared/installment_banners.tpl',
+        'modules/osc/paypal/installment_banners_render.tpl' => 'o3-shop/paypal/views/tpl/o3/shared/installment_banners_render.tpl',
 
         // PSPAYPAL-685 Installment banners
-        'modules/osc/paypal/googlepay.tpl' => 'osc/paypal/views/tpl/shared/googlepay.tpl',
+        'modules/osc/paypal/googlepay.tpl' => 'o3-shop/paypal/views/tpl/shared/googlepay.tpl',
 
-        'modules/osc/paypal/applepay.tpl' => 'osc/paypal/views/tpl/shared/applepay.tpl',
+        'modules/osc/paypal/applepay.tpl' => 'o3-shop/paypal/views/tpl/shared/applepay.tpl',
 
         //PSPAYPAL-680 Vaulting
-        'modules/osc/paypal/account_vaulting_paypal.tpl'      => 'osc/paypal/views/tpl/shared/page/account/account_vaulting_paypal.tpl',
-        'modules/osc/paypal/account_vaulting_card.tpl'        => 'osc/paypal/views/tpl/shared/page/account/account_vaulting_card.tpl',
-        'modules/osc/paypal/vaultedpaymentsources_flow.tpl'   => 'osc/paypal/views/tpl/flow/vaulting/vaultedpaymentsources.tpl',
-        'modules/osc/paypal/vaultedpaymentsources_wave.tpl'   => 'osc/paypal/views/tpl/wave/vaulting/vaultedpaymentsources.tpl',
-        'modules/osc/paypal/vaultedpaymentsources_o3.tpl'     => 'osc/paypal/views/tpl/o3/vaulting/vaultedpaymentsources.tpl',
+        'modules/osc/paypal/account_vaulting_paypal.tpl'      => 'o3-shop/paypal/views/tpl/shared/page/account/account_vaulting_paypal.tpl',
+        'modules/osc/paypal/account_vaulting_card.tpl'        => 'o3-shop/paypal/views/tpl/shared/page/account/account_vaulting_card.tpl',
+        'modules/osc/paypal/vaultedpaymentsources_flow.tpl'   => 'o3-shop/paypal/views/tpl/flow/vaulting/vaultedpaymentsources.tpl',
+        'modules/osc/paypal/vaultedpaymentsources_wave.tpl'   => 'o3-shop/paypal/views/tpl/wave/vaulting/vaultedpaymentsources.tpl',
+        'modules/osc/paypal/vaultedpaymentsources_o3.tpl'     => 'o3-shop/paypal/views/tpl/o3/vaulting/vaultedpaymentsources.tpl',
 
-        'modules/osc/paypal/email/html/pui_paymentinfo.tpl' => 'osc/paypal/views/tpl/shared/email/html/pui_paymentinfo.tpl',
-        'modules/osc/paypal/email/html/refund.tpl' => 'osc/paypal/views/tpl/shared/email/html/refund.tpl',
-        'modules/osc/paypal/email/plain/refund.tpl' => 'osc/paypal/views/tpl/shared/email/plain/refund.tpl',
-        'modules/osc/paypal/email/html/cancel.tpl' => 'osc/paypal/views/tpl/shared/email/html/cancel.tpl',
-        'modules/osc/paypal/email/plain/cancel.tpl' => 'osc/paypal/views/tpl/shared/email/plain/cancel.tpl',
-        'modules/osc/paypal/plain/html/pui_paymentinfo.tpl' => 'osc/paypal/views/tpl/shared/plain/html/pui_paymentinfo.tpl',
+        'modules/osc/paypal/email/html/pui_paymentinfo.tpl' => 'o3-shop/paypal/views/tpl/shared/email/html/pui_paymentinfo.tpl',
+        'modules/osc/paypal/email/html/refund.tpl' => 'o3-shop/paypal/views/tpl/shared/email/html/refund.tpl',
+        'modules/osc/paypal/email/plain/refund.tpl' => 'o3-shop/paypal/views/tpl/shared/email/plain/refund.tpl',
+        'modules/osc/paypal/email/html/cancel.tpl' => 'o3-shop/paypal/views/tpl/shared/email/html/cancel.tpl',
+        'modules/osc/paypal/email/plain/cancel.tpl' => 'o3-shop/paypal/views/tpl/shared/email/plain/cancel.tpl',
+        'modules/osc/paypal/plain/html/pui_paymentinfo.tpl' => 'o3-shop/paypal/views/tpl/shared/plain/html/pui_paymentinfo.tpl',
     ],
     'events' => [
         'onActivate' => '\OxidSolutionCatalysts\PayPal\Core\Events\Events::onActivate',

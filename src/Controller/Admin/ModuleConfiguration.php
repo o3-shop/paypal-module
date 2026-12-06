@@ -22,6 +22,7 @@ use OxidSolutionCatalysts\PayPal\Core\PartnerConfig;
 use OxidSolutionCatalysts\PayPal\Core\PayPalSession;
 use OxidSolutionCatalysts\PayPal\Core\RequestReader;
 use OxidSolutionCatalysts\PayPal\Exception\OnboardingException;
+use OxidSolutionCatalysts\PayPal\Module;
 use OxidSolutionCatalysts\PayPal\Service\LanguageLocaleMapper;
 use OxidSolutionCatalysts\PayPal\Service\ModuleSettings;
 use OxidSolutionCatalysts\PayPal\Traits\ServiceContainer;
@@ -42,7 +43,7 @@ class ModuleConfiguration extends ModuleConfiguration_parent
     {
         $thisTemplate = parent::render();
 
-        if ($this->_sModuleId === 'osc_paypal') {
+        if ($this->_sModuleId === Module::MODULE_ID) {
             $config = new Config();
             $thisTemplate = 'oscpaypalconfig.tpl';
             $this->addTplParam('config', $config);

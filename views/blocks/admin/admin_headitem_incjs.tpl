@@ -1,7 +1,7 @@
 [{if
     (
         $oViewConf->getTopActiveClassName()|lower == "module_config" &&
-        $oModule->getInfo('id') == "osc_paypal"
+        $oModule->getInfo('id') == "o3_paypal"
     ) ||
     $oViewConf->getTopActiveClassName()|lower=="oscpaypalorder"
 }]
@@ -14,8 +14,8 @@
         [{oxscript include="js/widgets/oxmoduleconfiguration.js"}]
         [{oxscript add="$('#configForm').oxModuleConfiguration();" priority=10}]
         [{oxscript add="$.noConflict();" priority=10}]
-        [{assign var="sFileMTime" value=$oViewConf->getModulePath('osc_paypal','out/src/js/paypal-admin.min.js')|filemtime}]
-        [{oxscript include=$oViewConf->getModuleUrl('osc_paypal','out/src/js/paypal-admin.min.js')|cat:"?"|cat:$sFileMTime priority=10}]
+        [{assign var="sFileMTime" value=$oViewConf->getModulePath('o3_paypal','out/src/js/paypal-admin.min.js')|filemtime}]
+        [{oxscript include=$oViewConf->getModuleUrl('o3_paypal','out/src/js/paypal-admin.min.js')|cat:"?"|cat:$sFileMTime priority=10}]
     [{/if}]
 [{/if}]
 [{$smarty.block.parent}]

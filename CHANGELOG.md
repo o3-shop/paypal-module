@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
+- **BREAKING:** the module id is `o3_paypal` instead of `osc_paypal`, and the module is
+  installed to `source/modules/o3-shop/paypal` instead of `source/modules/osc/paypal`
+  (o3-shop/o3-shop#281). `composer update` moves an existing installation: the new migration
+  `Version20261206120000` copies the settings, keeps the activation state per shop and
+  removes the old module configuration, its `oxconfig` and `oxtplblocks` rows, the old module
+  directory and the old cache directory. See "Upgrading from the module id `osc_paypal`" in
+  the README. Setting names, tables, payment ids, controller keys (webhook URL), template
+  names and language keys keep their `osc` prefix.
+- The module migrations use the namespace `O3\PayPal\Migrations`. With the old and the new
+  module directory both configured during the upgrade, the same class names would otherwise
+  be declared twice and the migration run would stop. The migration table
+  `oxmigrations_oscpaypal` stays, so no migration runs again.
 - Require `o3-shop/paypal-client` `^1.0`, the re-tagged client release on Packagist. The CI
   no longer adds the client's VCS repository or the `dev-b-7.0.x as 3.0.22` alias.
 - The Trustly visibility and failed-payment Playwright specs now live in the module's

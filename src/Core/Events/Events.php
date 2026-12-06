@@ -16,9 +16,12 @@ use OxidEsales\EshopCommunity\Internal\Framework\Database\QueryBuilderFactoryInt
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Cache\ModuleCacheServiceInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Bridge\ModuleConfigurationDaoBridgeInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Bridge\ModuleSettingBridgeInterface;
+use OxidEsales\EshopCommunity\Internal\Framework\Module\Setup\Bridge\ModuleActivationBridgeInterface;
 use OxidEsales\EshopCommunity\Internal\Transition\Utility\ContextInterface;
 use OxidSolutionCatalysts\PayPal\Core\ApplePay\ApplePayDomainAssociation;
 use OxidSolutionCatalysts\PayPal\Core\Onboarding\Webhook;
+use OxidSolutionCatalysts\PayPal\Core\Upgrade\ModuleIdUpgrade;
+use OxidSolutionCatalysts\PayPal\Module;
 use OxidSolutionCatalysts\PayPal\Service\ModuleSettings;
 use OxidSolutionCatalysts\PayPal\Service\UserRepository;
 use OxidSolutionCatalysts\PayPal\Traits\ServiceContainer;
@@ -39,6 +42,13 @@ class Events
      */
     public static function onActivate(): void
     {
+        // Until the move to o3_paypal has run, the old entry osc_paypal runs this code, and its
+        // settings are not readable under o3_paypal yet: registering webhooks would fail with
+        // empty credentials. The move itself activates o3_paypal and runs the steps below.
+        if (!ModuleIdUpgrade::isRunning() && !self::isActiveAsCurrentModuleId()) {
+            return;
+        }
+
         // execute module migrations
         self::executeModuleMigrations();
 
@@ -73,14 +83,38 @@ class Events
      */
     private static function executeModuleMigrations(): void
     {
+        // The module id move activates the module from inside a migration run, which runs
+        // the remaining migrations itself.
+        if (ModuleIdUpgrade::isRunning()) {
+            return;
+        }
         $migrations = (new MigrationsBuilder())->build();
 
         $output = new BufferedOutput();
         $migrations->setOutput($output);
-        $neeedsUpdate = $migrations->execute('migrations:up-to-date', 'osc_paypal');
+        $neeedsUpdate = $migrations->execute('migrations:up-to-date', Module::MODULE_ID);
 
         if ($neeedsUpdate) {
-            $migrations->execute('migrations:migrate', 'osc_paypal');
+            $migrations->execute('migrations:migrate', Module::MODULE_ID);
+        }
+    }
+
+    /**
+     * Whether o3_paypal is active in the current shop. False while the old entry osc_paypal is
+     * activated before the move (for example by oe:module:apply-configuration): starting the move
+     * from there would let the command deactivate o3_paypal from its stale configuration afterwards.
+     * Fails open: without the container, the activation runs as before.
+     * onActivate gets no shop id, so this checks the shop of the current request. O3-Shop CE has
+     * one shop (ShopIdCalculator always returns 1), so that is the shop being activated.
+     */
+    private static function isActiveAsCurrentModuleId(): bool
+    {
+        try {
+            return ContainerFactory::getInstance()->getContainer()
+                ->get(ModuleActivationBridgeInterface::class)
+                ->isActive(Module::MODULE_ID, Registry::getConfig()->getShopId());
+        } catch (NotFoundExceptionInterface | ContainerExceptionInterface $exception) {
+            return true;
         }
     }
 
@@ -212,7 +246,7 @@ class Events
                 ->getContainer();
             /** @var ModuleCacheServiceInterface $moduleCache */
             $moduleCache = $container->get(ModuleCacheServiceInterface::class);
-            $moduleCache->invalidateModuleCache('osc_paypal', Registry::getConfig()->getShopId());
+            $moduleCache->invalidateModuleCache(Module::MODULE_ID, Registry::getConfig()->getShopId());
         } catch (NotFoundExceptionInterface | ContainerExceptionInterface $exception) {
             // do nothing
         }

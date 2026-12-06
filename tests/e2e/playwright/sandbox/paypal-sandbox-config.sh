@@ -42,7 +42,7 @@ for v in OSC_PAYPAL_SANDBOX_CLIENT_ID OSC_PAYPAL_SANDBOX_CLIENT_SECRET \
   fi
 done
 
-echo "Applying sandbox credentials to module osc_paypal in $CONTAINER ..."
+echo "Applying sandbox credentials to module o3_paypal in $CONTAINER ..."
 
 # Pass the variable *names* only: docker reads the values from this process's
 # environment, so the client secret never appears on the docker/ps command line.

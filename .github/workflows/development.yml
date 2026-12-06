@@ -116,8 +116,8 @@ jobs:
         working-directory: shop
         run: |
           php bin/o3-setup
-          php bin/oe-console oe:module:install-configuration source/modules/osc/paypal
-          php bin/oe-console oe:module:activate osc_paypal
+          php bin/oe-console oe:module:install-configuration source/modules/o3-shop/paypal
+          php bin/oe-console oe:module:activate o3_paypal
 
       - name: Run the module unit tests
         working-directory: shop
