@@ -28,7 +28,7 @@
     },
     "extra": {
         "oxideshop": {
-            "target-directory": "osc/paypal",
+            "target-directory": "o3-shop/paypal",
             "blacklist-filter": [
                 "resources/**/*",
                 "tests/**/*"

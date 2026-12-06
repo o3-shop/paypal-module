@@ -8,7 +8,7 @@
 Add `oscpaypal_trustly` as a selectable alternative payment method (bank-redirect APM) in the shop, processed through `o3-shop/paypal-checkout` (module 2.10.3).
 
 ## Background
-- Current fork: `local-modules/paypal-checkout` (consumed via composer path repo, symlinked at `vendor/o3-shop/paypal-checkout`), shop loads from `source/modules/osc/paypal` (copied copy).
+- Current fork: `local-modules/paypal-checkout` (consumed via composer path repo, symlinked at `vendor/o3-shop/paypal-checkout`), shop loads from `source/modules/o3-shop/paypal` (copied copy).
 - Trustly exists as API models in the PayPal client but no implementation in the module.
 - Generic UAPM path already supports redirect APMs: `Order::_executePayment` → `Payment::doExecuteUAPMPayment` → `doCreateUAPMOrder` → `payer-action` redirect → `finalizepaypalsession` → webhook capture.
 - The design is implemented in the module; the module test shop loads it via the normal module install.
@@ -42,7 +42,7 @@ Generic UAPM flow applies. Trustly return URL is `finalizepaypalsession`; captur
 ## Activation
 1. Edit the module sources; the module is the source of truth.
 2. Install the module into the shop as usual; no source mirroring is needed.
-3. Re-activate module `osc_paypal` to ensure `oscpaypal_trustly` oxpayments row exists with delivery-set links.
+3. Re-activate module `o3_paypal` to ensure `oscpaypal_trustly` oxpayments row exists with delivery-set links.
 4. Admin → PayPal → Check eligibility (sandbox/live) to populate Trustly capability.
 
 ## Verification

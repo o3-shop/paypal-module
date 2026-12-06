@@ -1,9 +1,9 @@
 [{if $oViewConf->isPayPalCheckoutActive()}]
     <div id="paypal-overlay"><div class="loader"></div></div>
-    [{assign var="sFileMTime" value=$oViewConf->getModulePath('osc_paypal','out/src/js/paypal-frontend.min.js')|filemtime}]
-    <script src="[{$oViewConf->getModuleUrl('osc_paypal','out/src/js/paypal-frontend.min.js')|cat:"?"|cat:$sFileMTime}]"></script>
-    [{assign var="sFileMTime" value=$oViewConf->getModulePath('osc_paypal','out/src/css/paypal.min.css')|filemtime}]
-    [{oxstyle include=$oViewConf->getModuleUrl('osc_paypal', 'out/src/css/paypal.min.css')|cat:"?"|cat:$sFileMTime}]
+    [{assign var="sFileMTime" value=$oViewConf->getModulePath('o3_paypal','out/src/js/paypal-frontend.min.js')|filemtime}]
+    <script src="[{$oViewConf->getModuleUrl('o3_paypal','out/src/js/paypal-frontend.min.js')|cat:"?"|cat:$sFileMTime}]"></script>
+    [{assign var="sFileMTime" value=$oViewConf->getModulePath('o3_paypal','out/src/css/paypal.min.css')|filemtime}]
+    [{oxstyle include=$oViewConf->getModuleUrl('o3_paypal', 'out/src/css/paypal.min.css')|cat:"?"|cat:$sFileMTime}]
     <script src="[{$oViewConf->getPayPalJsSdkUrl($commitFlow)}]"
         [{if $oViewConf->isVaultingEligibility()}]
             data-user-id-token="[{$oViewConf->getUserIdForVaulting()}]"

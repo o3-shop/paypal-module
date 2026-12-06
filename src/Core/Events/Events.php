@@ -16,9 +16,12 @@ use OxidEsales\EshopCommunity\Internal\Framework\Database\QueryBuilderFactoryInt
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Cache\ModuleCacheServiceInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Bridge\ModuleConfigurationDaoBridgeInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Bridge\ModuleSettingBridgeInterface;
+use OxidEsales\EshopCommunity\Internal\Framework\Module\Setup\Bridge\ModuleActivationBridgeInterface;
 use OxidEsales\EshopCommunity\Internal\Transition\Utility\ContextInterface;
 use OxidSolutionCatalysts\PayPal\Core\ApplePay\ApplePayDomainAssociation;
 use OxidSolutionCatalysts\PayPal\Core\Onboarding\Webhook;
+use OxidSolutionCatalysts\PayPal\Core\Upgrade\ModuleIdUpgrade;
+use OxidSolutionCatalysts\PayPal\Module;
 use OxidSolutionCatalysts\PayPal\Service\ModuleSettings;
 use OxidSolutionCatalysts\PayPal\Service\UserRepository;
 use OxidSolutionCatalysts\PayPal\Traits\ServiceContainer;
@@ -73,14 +76,37 @@ class Events
      */
     private static function executeModuleMigrations(): void
     {
+        // The module id move activates the module from inside a migration run, which runs
+        // the remaining migrations itself.
+        if (ModuleIdUpgrade::isRunning()) {
+            return;
+        }
+        // Until the move has run, the old entry osc_paypal runs this code. Reactivating it (for
+        // example by oe:module:apply-configuration) must not start the move: the command would
+        // go on to deactivate o3_paypal from its stale configuration afterwards.
+        if (!self::isActiveAsCurrentModuleId()) {
+            return;
+        }
+
         $migrations = (new MigrationsBuilder())->build();
 
         $output = new BufferedOutput();
         $migrations->setOutput($output);
-        $neeedsUpdate = $migrations->execute('migrations:up-to-date', 'osc_paypal');
+        $neeedsUpdate = $migrations->execute('migrations:up-to-date', Module::MODULE_ID);
 
         if ($neeedsUpdate) {
-            $migrations->execute('migrations:migrate', 'osc_paypal');
+            $migrations->execute('migrations:migrate', Module::MODULE_ID);
+        }
+    }
+
+    private static function isActiveAsCurrentModuleId(): bool
+    {
+        try {
+            return ContainerFactory::getInstance()->getContainer()
+                ->get(ModuleActivationBridgeInterface::class)
+                ->isActive(Module::MODULE_ID, Registry::getConfig()->getShopId());
+        } catch (NotFoundExceptionInterface | ContainerExceptionInterface $exception) {
+            return true;
         }
     }
 
@@ -212,7 +238,7 @@ class Events
                 ->getContainer();
             /** @var ModuleCacheServiceInterface $moduleCache */
             $moduleCache = $container->get(ModuleCacheServiceInterface::class);
-            $moduleCache->invalidateModuleCache('osc_paypal', Registry::getConfig()->getShopId());
+            $moduleCache->invalidateModuleCache(Module::MODULE_ID, Registry::getConfig()->getShopId());
         } catch (NotFoundExceptionInterface | ContainerExceptionInterface $exception) {
             // do nothing
         }
